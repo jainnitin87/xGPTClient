@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xGPT - Unified AI Workspace</title>
+    <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --border-light: #f3f4f6;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #60a5fa;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #ffffff;
+            --sidebar-muted: #94a3b8;
+            --sidebar-border: #334155;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --hover-bg: #f8fafc;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --border-light: #475569;
+            --sidebar-bg: #020617;
+            --sidebar-text: #f1f5f9;
+            --sidebar-muted: #64748b;
+            --sidebar-border: #1e293b;
+            --hover-bg: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .logo-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-secondary);
+        }
+
+        .tagline {
+            font-size: 12px;
+            color: var(--sidebar-muted);
+            margin-top: 4px;
+        }
+
+        .nav-section {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .nav-group {
+            margin-bottom: 30px;
+        }
+
+        .nav-group-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sidebar-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 20px;
+            margin-bottom: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: var(--accent-primary);
+            border-right: 3px solid var(--accent-secondary);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            opacity: 0.8;
+        }
+
+        .create-btn {
+            margin: 0 20px;
+            padding: 12px;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .create-btn:hover {
+            background: #047857;
+        }
+
+        .user-section {
+            padding: 20px;
+            border-top: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .role-selector {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 6px;
+            color: var(--sidebar-text);
+            font-size: 12px;
+        }
+
+        .role-selector option {
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-view {
+            display: none;
+        }
+
+        .content-view.active {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .breadcrumb {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle, .settings-btn {
+            padding: 8px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 0;
+            min-height: 0;
+        }
+
+        .app-selector {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: none; /* Hidden for individual app views */
+            flex-shrink: 0;
+        }
+
+        .app-selector.visible {
+            display: block;
+        }
+
+        .app-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .app-tab {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: var(--bg-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+
+        .app-tab.active {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .app-tab:hover:not(.active) {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .multi-app-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            width: 40px;
+            height: 20px;
+            background: var(--border-color);
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            min-height: 0;
+        }
+
+        .message {
+            margin-bottom: 24px;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .user-avatar-chat {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .ai-avatar {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .message-content {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            max-width: 80%;
+            margin-left: 44px;
+            border: 1px solid var(--border-color);
+        }
+
+        .message.user .message-content {
+            background: var(--accent-primary);
+            color: white;
+            margin-left: 0;
+            margin-right: 44px;
+            margin-left: auto;
+        }
+
+        .message-sources {
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sources-header {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .source-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 13px;
+            border: 1px solid var(--border-color);
+        }
+
+        .source-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .source-type {
+            background: var(--accent-primary);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .source-type.jira { background: #0052cc; }
+        .source-type.confluence { background: #0052cc; }
+        .source-type.sfdc { background: #00a1e0; }
+        .source-type.document { background: #f59e0b; }
+        .source-type.slack { background: #4a154b; }
+        .source-type.kb { background: #059669; }
+
+        .source-remove {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .reference-number {
+            display: inline-block;
+            background: var(--accent-primary);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            margin: 0 2px;
+            cursor: pointer;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            margin-left: 44px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+
+        .regenerate-btn {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .input-area {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 24px;
+            flex-shrink: 0;
+        }
+
+        .input-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .source-selector, .file-upload {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            resize: none;
+            min-height: 60px;
+            max-height: 120px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .send-btn {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            width: 40px;
+            height: 40px;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 300px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            background: var(--bg-secondary);
+        }
+
+        .panel-tab.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+
+        .history-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .history-title {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Admin Views */
+        .admin-content {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .stat-change {
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background: var(--bg-tertiary);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .data-table tr:hover {
+            background: var(--hover-bg);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-disabled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn-table {
+            padding: 8px 12px;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+
+        .action-btn-secondary {
+            background: #6b7280;
+        }
+
+        .action-btn-danger {
+            background: var(--danger-color);
+        }
+
+        .chart-container {
+            height: 300px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .builder-step {
+            margin-bottom: 24px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .builder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .builder-item {
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .builder-item:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .builder-item.selected {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        /* Hide admin sections based on role */
+        .role-admin-only {
+            display: block;
+        }
+
+        .role-app-admin {
+            display: block;
+        }
+
+        .role-user {
+            display: none;
+        }
+
+        [data-user-role="app-admin"] .role-admin-only {
+            display: none;
+        }
+
+        [data-user-role="user"] .role-admin-only,
+        [data-user-role="user"] .role-app-admin {
+            display: none;
+        }
+
+        [data-user-role="user"] .create-btn {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 240px;
+            }
+            .right-panel {
+                width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" data-user-role="xgpt-admin">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="logo-section">
+                <div class="logo">xGPT</div>
+                <div class="tagline">Unified AI Workspace</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-group">
+                    <div class="nav-group-title">Main</div>
+                    <div class="nav-item" onclick="showView('chatView', 'xgpt')">
+                        <div class="nav-icon">🤖</div>
+                        <span>xGPT (All Apps)</span>
+                    </div>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">Individual Apps</div>
+                    <div class="nav-item active" onclick="showView('chatView', 'seGPT')">
+                        <div class="nav-icon">🤖</div>
+                        <span>seGPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'SupportGPT')">
+                        <div class="nav-icon">🎧</div>
+                        <span>SupportGPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'SalesGPT')">
+                        <div class="nav-icon">💼</div>
+                        <span>SalesGPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'PartnerGPT')">
+                        <div class="nav-icon">🤝</div>
+                        <span>PartnerGPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'MarketingGPT')">
+                        <div class="nav-icon">📈</div>
+                        <span>MarketingGPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'HRGPT')">
+                        <div class="nav-icon">👥</div>
+                        <span>HR GPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'FinanceGPT')">
+                        <div class="nav-icon">💰</div>
+                        <span>Finance GPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'DevOpsGPT')">
+                        <div class="nav-icon">⚙️</div>
+                        <span>DevOps GPT</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('chatView', 'LegalGPT')">
+                        <div class="nav-icon">⚖️</div>
+                        <span>Legal GPT</span>
+                    </div>
+                </div>
+                
+                <div class="nav-group role-app-admin">
+                    <div class="nav-group-title">Create</div>
+                    <button class="create-btn" onclick="openBuilder('app')">+ Create MCP App</button>
+                    <div style="height: 8px;"></div>
+                    <button class="create-btn" onclick="openBuilder('server')">+ Create MCP Server</button>
+                </div>
+                
+                <div class="nav-group role-admin-only">
+                    <div class="nav-group-title">Management</div>
+                    <div class="nav-item" onclick="showView('analyticsView')">
+                        <div class="nav-icon">📊</div>
+                        <span>Analytics</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('appsView')">
+                        <div class="nav-icon">📱</div>
+                        <span>Hosted Apps</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('serversView')">
+                        <div class="nav-icon">🖥️</div>
+                        <span>MCP Servers</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('approvalsView')">
+                        <div class="nav-icon">✅</div>
+                        <span>App Approvals</span>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon">⚙️</div>
+                        <span>Settings</span>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon">👥</div>
+                        <span>User Management</span>
+                    </div>
+                </div>
+
+                <div class="nav-group role-app-admin">
+                    <div class="nav-group-title">App Management</div>
+                    <div class="nav-item" onclick="showView('myAppAnalytics')">
+                        <div class="nav-icon">📊</div>
+                        <span>My App Analytics</span>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon">⚙️</div>
+                        <span>App Settings</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">NJ</div>
+                    <div>
+                        <div style="font-weight: 500;" id="userName">Nitin Jain</div>
+                        <div style="font-size: 12px; color: var(--sidebar-muted);" id="userRole">xGPT Admin</div>
+                    </div>
+                </div>
+                <select class="role-selector" id="roleSelector" onchange="changeUserRole(this.value)">
+                    <option value="xgpt-admin">xGPT Admin</option>
+                    <option value="app-admin">App Admin</option>
+                    <option value="user">User</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="header-left">
+                    <div class="breadcrumb" id="breadcrumb">Apps / seGPT / New Chat</div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" title="Toggle Theme" onclick="toggleTheme()">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <button class="settings-btn" title="Settings">⚙️</button>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="content-view active" id="chatView">
+                <div class="chat-container">
+                    <div class="app-selector" id="appSelector">
+                        <div class="app-tabs">
+                            <div class="app-tab active">seGPT</div>
+                            <div class="app-tab">SupportGPT</div>
+                            <div class="app-tab">SalesGPT</div>
+                            <div class="app-tab">PartnerGPT</div>
+                        </div>
+                        <div class="multi-app-toggle">
+                            <span>Query all apps at once</span>
+                            <div class="toggle-switch" onclick="toggleMultiApp(this)"></div>
+                        </div>
+                    </div>
+
+                    <div class="chat-area" id="chatArea">
+                        <div class="message user">
+                            <div class="message-header">
+                                <div class="message-avatar user-avatar-chat">NJ</div>
+                                <span>You</span>
+                            </div>
+                            <div class="message-content">
+                                How do I configure high availability for our Nutanix cluster?
+                            </div>
+                        </div>
+
+                        <div class="message ai">
+                            <div class="message-header">
+                                <div class="message-avatar ai-avatar">AI</div>
+                                <span>seGPT</span>
+                            </div>
+                            <div class="message-content">
+                                To configure high availability for your Nutanix cluster, you'll want to follow these key steps:
+
+                                <strong>1. Hardware Requirements</strong><span class="reference-number" onclick="scrollToSource('src1')" title="Click to view source">1</span>
+                                - Ensure you have at least 3 nodes for proper cluster formation
+                                - Configure redundant network paths<span class="reference-number" onclick="scrollToSource('src2')" title="Click to view source">2</span>
+                                - Use multiple storage tiers if available
+
+                                <strong>2. Network Configuration</strong><span class="reference-number" onclick="scrollToSource('src3')" title="Click to view source">3</span>
+                                - Set up redundant network switches
+                                - Configure link aggregation (LACP) for increased bandwidth and failover
+                                - Implement proper VLAN segmentation<span class="reference-number" onclick="scrollToSource('src1')" title="Click to view source">1</span>
+
+                                <strong>3. Data Protection Policies</strong><span class="reference-number" onclick="scrollToSource('src4')" title="Click to view source">4</span>
+                                - Configure replication factor (RF) based on your requirements
+                                - Set up appropriate protection domains<span class="reference-number" onclick="scrollToSource('src5')" title="Click to view source">5</span>
+                                - Enable compression and deduplication for optimal storage efficiency
+
+                                Would you like me to dive deeper into any of these areas?
+                            </div>
+                            
+                            <div class="message-sources">
+                                <div class="sources-header">
+                                    📚 Sources Used
+                                    <button class="action-btn regenerate-btn" onclick="regenerateWithoutSources()" style="margin-left: auto; font-size: 11px;">Regenerate without removed sources</button>
+                                </div>
+                                <div class="source-item" id="src1">
+                                    <div class="source-info">
+                                        <span class="source-type kb">KB</span>
+                                        <span>Nutanix Cluster HA Best Practices</span>
+                                    </div>
+                                    <button class="source-remove" onclick="removeSource('src1')">Remove</button>
+                                </div>
+                                <div class="source-item" id="src2">
+                                    <div class="source-info">
+                                        <span class="source-type confluence">Confluence</span>
+                                        <span>Network Redundancy Guidelines</span>
+                                    </div>
+                                    <button class="source-remove" onclick="removeSource('src2')">Remove</button>
+                                </div>
+                                <div class="source-item" id="src3">
+                                    <div class="source-info">
+                                        <span class="source-type document">Document</span>
+                                        <span>Network_Config_Guide_v2.pdf</span>
+                                    </div>
+                                    <button class="source-remove" onclick="removeSource('src3')">Remove</button>
+                                </div>
+                                <div class="source-item" id="src4">
+                                    <div class="source-info">
+                                        <span class="source-type jira">Jira</span>
+                                        <span>NUTANIX-1234: Data Protection Setup</span>
+                                    </div>
+                                    <button class="source-remove" onclick="removeSource('src4')">Remove</button>
+                                </div>
+                                <div class="source-item" id="src5">
+                                    <div class="source-info">
+                                        <span class="source-type sfdc">SFDC</span>
+                                        <span>Case #00123456: Protection Domains</span>
+                                    </div>
+                                    <button class="source-remove" onclick="removeSource('src5')">Remove</button>
+                                </div>
+                            </div>
+
+                            <div class="message-actions">
+                                <button class="action-btn">👍</button>
+                                <button class="action-btn">👎</button>
+                                <button class="action-btn">📋 Copy</button>
+                                <button class="action-btn regenerate-btn">🔄 Regenerate</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-area">
+                        <div class="input-controls">
+                            <select class="source-selector">
+                                <option>Select sources: All enabled</option>
+                                <option>Knowledge Base Only</option>
+                                <option>Documentation</option>
+                                <option>Best Practices</option>
+                                <option>Confluence Only</option>
+                                <option>Jira Only</option>
+                                <option>SFDC Cases Only</option>
+                            </select>
+                            <button class="file-upload">📎 Upload File</button>
+                        </div>
+                        <div class="input-container">
+                            <textarea class="chat-input" placeholder="Ask seGPT anything about Nutanix..."></textarea>
+                            <button class="send-btn">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div class="content-view" id="analyticsView">
+                <div class="admin-content">
+                    <div class="page-header">
+                        <div class="page-title">Analytics Dashboard</div>
+                        <div class="page-subtitle">Platform usage and performance insights</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">2,847</div>
+                            <div class="stat-label">Total Queries This Month</div>
+                            <div class="stat-change positive">+23% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">156</div>
+                            <div class="stat-label">Active Users</div>
+                            <div class="stat-change positive">+12% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">87%</div>
+                            <div class="stat-label">User Satisfaction</div>
+                            <div class="stat-change positive">+3% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">14</div>
+                            <div class="stat-label">Custom Apps Created</div>
+                            <div class="stat-change positive">+5 this month</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Usage by Application</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                📊 Interactive Usage Chart (Chart.js integration)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Top Queries</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Query</th>
+                                                <th>Count</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Cluster configuration</td>
+                                                <td>287</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Storage troubleshooting</td>
+                                                <td>234</td>
+                                            </tr>
+                                            <tr>
+                                                <td>VM migration</td>
+                                                <td>198</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Performance tuning</td>
+                                                <td>156</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Feedback Summary</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    📈 Feedback Trends Chart
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hosted Apps View -->
+            <div class="content-view" id="appsView">
+                <div class="admin-content">
+                    <div class="page-header">
+                        <div class="page-title">Hosted Applications</div>
+                        <div class="page-subtitle">Manage all published and custom MCP apps</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Applications</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>App Name</th>
+                                            <th>Type</th>
+                                            <th>Creator</th>
+                                            <th>GPT Models</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>seGPT</strong></td>
+                                            <td>Built-in</td>
+                                            <td>System</td>
+                                            <td>seGPT-4</td>
+                                            <td><span class="status-badge status-active">Active</span></td>
+                                            <td>
+                                                <button class="action-btn-table">Configure</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Deal Closer</strong></td>
+                                            <td>Custom</td>
+                                            <td>Sarah Chen</td>
+                                            <td>SalesGPT, PartnerGPT</td>
+                                            <td><span class="status-badge status-active">Active</span></td>
+                                            <td>
+                                                <button class="action-btn-table">View</button>
+                                                <button class="action-btn-table action-btn-secondary">Edit</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MCP Servers View -->
+            <div class="content-view" id="serversView">
+                <div class="admin-content">
+                    <div class="page-header">
+                        <div class="page-title">MCP Servers</div>
+                        <div class="page-subtitle">Manage Model Context Protocol servers and their tools</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Server Registry</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Server Name</th>
+                                            <th>Owner</th>
+                                            <th>Tools Count</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>CRM Integration Server</strong></td>
+                                            <td>Sarah Chen</td>
+                                            <td>5 tools</td>
+                                            <td><span class="status-badge status-active">Active</span></td>
+                                            <td>
+                                                <button class="action-btn-table">Configure</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Approvals View -->
+            <div class="content-view" id="approvalsView">
+                <div class="admin-content">
+                    <div class="page-header">
+                        <div class="page-title">Pending Approvals</div>
+                        <div class="page-subtitle">Review and approve new applications and MCP servers</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Applications Awaiting Approval</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>App Name</th>
+                                            <th>Creator</th>
+                                            <th>Submitted</th>
+                                            <th>Risk Level</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Support Bot Pro</strong></td>
+                                            <td>Mike Johnson</td>
+                                            <td>2 days ago</td>
+                                            <td><span class="status-badge status-pending">Medium</span></td>
+                                            <td>
+                                                <button class="action-btn-table">Review</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My App Analytics View (for App Admins) -->
+            <div class="content-view" id="myAppAnalytics">
+                <div class="admin-content">
+                    <div class="page-header">
+                        <div class="page-title">seGPT Analytics</div>
+                        <div class="page-subtitle">Your application performance and usage metrics</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">1,456</div>
+                            <div class="stat-label">seGPT Queries This Month</div>
+                            <div class="stat-change positive">+18% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">89</div>
+                            <div class="stat-label">Active seGPT Users</div>
+                            <div class="stat-change positive">+7% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">91%</div>
+                            <div class="stat-label">User Satisfaction</div>
+                            <div class="stat-change positive">+5% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">2.3s</div>
+                            <div class="stat-label">Avg Response Time</div>
+                            <div class="stat-change negative">+0.2s vs last month</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="panel-tabs">
+                <div class="panel-tab active" onclick="switchPanelTab('history')">History</div>
+                <div class="panel-tab" onclick="switchPanelTab('files')">Files</div>
+                <div class="panel-tab" onclick="switchPanelTab('feedback')">Feedback</div>
+            </div>
+            <div class="panel-content" id="panelContent">
+                <div class="history-item">
+                    <div class="history-title">Cluster HA Configuration</div>
+                    <div class="history-date">2 hours ago</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-title">Storage Performance Tuning</div>
+                    <div class="history-date">Yesterday</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-title">VM Migration Best Practices</div>
+                    <div class="history-date">3 days ago</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-title">Disaster Recovery Setup</div>
+                    <div class="history-date">1 week ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Builder Modal -->
+    <div class="modal-overlay" id="appBuilderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Create MCP App</div>
+                <button class="close-btn" onclick="closeBuilder()">&times;</button>
+            </div>
+            <div class="builder-step">
+                <div class="step-title">1. Select GPT Models</div>
+                <div class="step-description">Choose which GPT models your app will use</div>
+                <div class="builder-grid">
+                    <div class="builder-item">
+                        <div>🤖</div>
+                        <div>seGPT</div>
+                    </div>
+                    <div class="builder-item selected">
+                        <div>💼</div>
+                        <div>SalesGPT</div>
+                    </div>
+                    <div class="builder-item">
+                        <div>🤝</div>
+                        <div>PartnerGPT</div>
+                    </div>
+                </div>
+            </div>
+            <div class="builder-step">
+                <div class="step-title">2. Add MCP Tools</div>
+                <div class="step-description">Select tools and connectors for your app</div>
+                <div class="builder-grid">
+                    <div class="builder-item selected">
+                        <div>🔌</div>
+                        <div>CRM Connector</div>
+                    </div>
+                    <div class="builder-item">
+                        <div>📧</div>
+                        <div>Email Automation</div>
+                    </div>
+                    <div class="builder-item">
+                        <div>📊</div>
+                        <div>Analytics API</div>
+                    </div>
+                    <div class="builder-item">
+                        <div>🔍</div>
+                        <div>Search Engine</div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button style="flex: 1; padding: 12px; background: var(--accent-primary); color: white; border: none; border-radius: 8px; cursor: pointer;">Continue</button>
+                <button style="flex: 1; padding: 12px; background: var(--border-color); border: none; border-radius: 8px; cursor: pointer;" onclick="closeBuilder()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentApp = 'seGPT';
+        let currentUserRole = 'xgpt-admin';
+        let removedSources = new Set();
+
+        // Theme functionality
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+            }
+        }
+
+        // Role management
+        function changeUserRole(newRole) {
+            currentUserRole = newRole;
+            const container = document.querySelector('.app-container');
+            const userRoleDisplay = document.getElementById('userRole');
+            
+            container.setAttribute('data-user-role', newRole);
+            
+            const roleNames = {
+                'xgpt-admin': 'xGPT Admin',
+                'app-admin': 'App Admin',
+                'user': 'User'
+            };
+            
+            userRoleDisplay.textContent = roleNames[newRole];
+            
+            // Update navigation based on role
+            updateNavigationForRole(newRole);
+        }
+
+        function updateNavigationForRole(role) {
+            const breadcrumb = document.getElementById('breadcrumb');
+            
+            if (role === 'user') {
+                // Users only see individual apps, not management features
+                breadcrumb.textContent = `Apps / ${currentApp} / New Chat`;
+            }
+        }
+
+        // View management
+        function showView(viewId, appName = null) {
+            // Hide all views
+            document.querySelectorAll('.content-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Handle app-specific logic
+            if (viewId === 'chatView' && appName) {
+                currentApp = appName;
+                updateChatView(appName);
+                
+                // Find and activate the clicked nav item
+                event.target.closest('.nav-item').classList.add('active');
+            }
+            
+            updateBreadcrumb(viewId, appName);
+        }
+
+        function updateChatView(appName) {
+            const appSelector = document.getElementById('appSelector');
+            const chatInput = document.querySelector('.chat-input');
+            
+            if (appName === 'xgpt') {
+                // Show all app selector for xGPT
+                appSelector.classList.add('visible');
+                chatInput.placeholder = 'Ask any app or use all apps at once...';
+            } else {
+                // Hide app selector for individual apps
+                appSelector.classList.remove('visible');
+                chatInput.placeholder = `Ask ${appName} anything...`;
+            }
+        }
+
+        function updateBreadcrumb(viewId, appName) {
+            const breadcrumb = document.getElementById('breadcrumb');
+            
+            const viewNames = {
+                'chatView': appName ? `Apps / ${appName} / New Chat` : 'Apps / Chat',
+                'analyticsView': 'Management / Analytics',
+                'appsView': 'Management / Hosted Apps',
+                'serversView': 'Management / MCP Servers',
+                'approvalsView': 'Management / App Approvals',
+                'myAppAnalytics': `App Management / ${currentApp} Analytics`
+            };
+            
+            breadcrumb.textContent = viewNames[viewId] || 'xGPT';
+        }
+
+        // Source management
+        function removeSource(sourceId) {
+            const sourceElement = document.getElementById(sourceId);
+            if (sourceElement) {
+                sourceElement.style.opacity = '0.5';
+                sourceElement.style.textDecoration = 'line-through';
+                removedSources.add(sourceId);
+                
+                // Update the remove button
+                const removeBtn = sourceElement.querySelector('.source-remove');
+                removeBtn.textContent = 'Removed';
+                removeBtn.disabled = true;
+                removeBtn.style.background = '#9ca3af';
+            }
+        }
+
+        function regenerateWithoutSources() {
+            alert(`Regenerating answer without ${removedSources.size} removed sources...`);
+            // Here you would make an API call to regenerate the response
+            // excluding the removed sources
+        }
+
+        function scrollToSource(sourceId) {
+            const sourceElement = document.getElementById(sourceId);
+            if (sourceElement) {
+                sourceElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                sourceElement.style.background = 'var(--accent-primary)';
+                sourceElement.style.color = 'white';
+                setTimeout(() => {
+                    sourceElement.style.background = '';
+                    sourceElement.style.color = '';
+                }, 2000);
+            }
+        }
+
+        // Panel management
+        function switchPanelTab(tabName) {
+            document.querySelectorAll('.panel-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const panelContent = document.getElementById('panelContent');
+            
+            const content = {
+                'history': `
+                    <div class="history-item">
+                        <div class="history-title">Cluster HA Configuration</div>
+                        <div class="history-date">2 hours ago</div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-title">Storage Performance Tuning</div>
+                        <div class="history-date">Yesterday</div>
+                    </div>
+                `,
+                'files': `
+                    <div class="history-item">
+                        <div class="history-title">📄 network_config.pdf</div>
+                        <div class="history-date">Uploaded today</div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-title">📊 performance_metrics.xlsx</div>
+                        <div class="history-date">Uploaded yesterday</div>
+                    </div>
+                `,
+                'feedback': `
+                    <div class="history-item">
+                        <div class="history-title">👍 Helpful response</div>
+                        <div class="history-date">On HA configuration</div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-title">👎 Needs improvement</div>
+                        <div class="history-date">On storage setup</div>
+                    </div>
+                `
+            };
+            
+            panelContent.innerHTML = content[tabName] || '';
+        }
+
+        // Multi-app toggle
+        function toggleMultiApp(element) {
+            element.classList.toggle('active');
+        }
+
+        // Builder functions
+        function openBuilder(type) {
+            document.getElementById('appBuilderModal').style.display = 'flex';
+        }
+
+        function closeBuilder() {
+            document.getElementById('appBuilderModal').style.display = 'none';
+        }
+
+        // Tab interactions
+        document.querySelectorAll('.app-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.app-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.builder-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.classList.toggle('selected');
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            updateChatView(currentApp);
+        });
+    </script>
+</body>
+</html>
+            
